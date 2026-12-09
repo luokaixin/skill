@@ -1,0 +1,11 @@
+.DS_Store
+_user_meta.json
+**/_user_meta.json
+
+.env
+.env.*
+*.log
+
+node_modules/
+dist/
+coverage/
