@@ -3,4 +3,5 @@ import "./auth-config.test.js";
 import "./skill-files.test.js";
 import "./github.test.js";
 import "./mcp.test.js";
+import "./stdio.test.js";
 import "./http.test.js";

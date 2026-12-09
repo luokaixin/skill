@@ -1,9 +1,12 @@
-export interface AppConfig {
+export interface SourceConfig {
+  githubToken?: string;
+  maxFileBytes: number;
+}
+
+export interface AppConfig extends SourceConfig {
   host: string;
   port: number;
-  githubToken?: string;
   accessTokens: string[];
-  maxFileBytes: number;
 }
 
 function parseInteger(value: string | undefined, fallback: number, name: string): number {
@@ -14,7 +17,15 @@ function parseInteger(value: string | undefined, fallback: number, name: string)
   return parsed;
 }
 
-/** 从服务端环境读取配置；访问凭据不会写入日志或返回给 MCP 客户端。 */
+/** stdio 与 HTTP 共用的 GitHub 数据源配置，不要求 MCP_ACCESS_TOKENS。 */
+export function loadSourceConfig(env: NodeJS.ProcessEnv = process.env): SourceConfig {
+  return {
+    githubToken: env.GITHUB_TOKEN?.trim() || undefined,
+    maxFileBytes: parseInteger(env.MAX_FILE_BYTES, 1024 * 1024, "MAX_FILE_BYTES"),
+  };
+}
+
+/** HTTP 模式额外要求访问凭据；stdio 模式不调用此函数。 */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const accessTokens = (env.MCP_ACCESS_TOKENS ?? "")
     .split(",")
@@ -31,10 +42,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   }
 
   return {
+    ...loadSourceConfig(env),
     host: env.HOST?.trim() || "127.0.0.1",
     port,
-    githubToken: env.GITHUB_TOKEN?.trim() || undefined,
     accessTokens,
-    maxFileBytes: parseInteger(env.MAX_FILE_BYTES, 1024 * 1024, "MAX_FILE_BYTES"),
   };
 }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isAuthorized } from "../src/auth.js";
-import { loadConfig } from "../src/config.js";
+import { loadConfig, loadSourceConfig } from "../src/config.js";
 
 test("Bearer 鉴权接受任一已配置凭据并忽略 token 两端空白", () => {
   const tokens = ["first-test-token", "second-test-token"];
@@ -27,6 +27,17 @@ test("Bearer 鉴权拒绝缺失、格式错误、空白和不匹配的凭据", (
     assert.equal(isAuthorized(header, tokens), false, `不应接受凭据头: ${String(header)}`);
   }
   assert.equal(isAuthorized("Bearer expected-test-token", []), false);
+});
+
+test("stdio 数据源配置不要求 MCP 访问 token", () => {
+  assert.deepEqual(loadSourceConfig({}), {
+    githubToken: undefined,
+    maxFileBytes: 1024 * 1024,
+  });
+  assert.deepEqual(
+    loadSourceConfig({ GITHUB_TOKEN: " readonly-token ", MAX_FILE_BYTES: "2048" }),
+    { githubToken: "readonly-token", maxFileBytes: 2048 },
+  );
 });
 
 test("配置必须至少包含一个非空 MCP 访问 token", () => {
